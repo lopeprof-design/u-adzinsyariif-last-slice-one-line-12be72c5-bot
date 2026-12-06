@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // Last Slice, One Line — the last slice of pizza speaks.
 //
@@ -20,3 +20,11 @@ if (LINE.length < 1 || LINE.length > 140) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
+
+// Read back what was written: the entry is only valid if the file on
+// disk is exactly the line — 1 to 140 characters, no trailing newline,
+// no extra whitespace — so fail loudly instead of submitting a bad file.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== LINE) {
+  throw new Error("entry.txt does not match the line");
+}
